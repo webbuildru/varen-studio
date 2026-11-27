@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="Дом «Нортвуд», План верхнего уровня">
+    <style>polygon{stroke:#6b6253;stroke-width:.65;fill:#e4ddd0;stroke-linejoin:round}.slab{fill:#e7e0d5}.wall{fill:#9d8c75;stroke-width:1.25}.roof{fill:#b9aa96}.glazing,.frame{fill:#b8c5c2}.furniture{fill:#f2ede3}.deck{fill:#d2bfab}.cut{fill:#423a30;stroke:#423a30;stroke-width:1.3}.ridge{fill:none;stroke:#65553e;stroke-dasharray:6 4}.pin{fill:#151513}.room{font:11px system-ui;fill:#fff;text-anchor:middle}.meta{font:13px system-ui;fill:#51473b}.heading{font:25px Georgia;fill:#151513}</style>
+    <rect width="1000" height="500" fill="#f4f1ea"/>
+    <path d="M28 99H972M28 424H972" stroke="#c8bcab"/>
+    <text class="heading" x="29" y="54">Дом «Нортвуд»</text><text class="meta" x="29" y="78">План верхнего уровня</text>
+    <g><polygon class="slab"  points="379.1,43.1 620.9,43.1 620.9,213.6 379.1,213.6"/><polygon class="frame"  points="381.0,212.9 579.4,212.9 579.4,214.9 381.0,214.9"/><polygon class="furniture"  points="410.9,75.7 471.3,75.7 471.3,143.2 410.9,143.2"/><polygon class="furniture"  points="411.6,76.9 470.6,76.9 470.6,142.0 411.6,142.0"/><polygon class="furniture"  points="410.1,73.6 472.1,73.6 472.1,76.4 410.1,76.4"/><polygon class="furniture"  points="415.7,80.8 439.2,80.8 439.2,96.0 415.7,96.0"/><polygon class="furniture"  points="443.0,80.8 466.5,80.8 466.5,96.0 443.0,96.0"/><polygon class="furniture"  points="552.1,85.6 589.3,85.6 589.3,122.8 552.1,122.8"/><polygon class="furniture"  points="566.0,99.5 575.3,99.5 575.3,108.8 566.0,108.8"/><polygon class="frame"  points="375.4,40.5 624.6,40.5 624.6,44.5 375.4,44.5"/><polygon class="frame"  points="375.4,427.7 624.6,427.7 624.6,431.7 375.4,431.7"/><polygon class="wall"  points="504.6,45.0 509.0,45.0 509.0,202.4 504.6,202.4"/></g>
+    <text class="meta" x="29" y="459">Архитектурное предложение · размеры в метрах</text>
+    <path d="M830 460v-6h155v6m-62 -6v6" stroke="#4b4337" fill="none"/>
+    <text class="meta" x="830" y="479">0</text><text class="meta" x="974" y="479">5 м</text>
+  </svg>

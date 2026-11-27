@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="Резиденция у фьорда, План кровли">
+    <style>polygon{stroke:#6b6253;stroke-width:.65;fill:#e4ddd0;stroke-linejoin:round}.slab{fill:#e7e0d5}.wall{fill:#9d8c75;stroke-width:1.25}.roof{fill:#b9aa96}.glazing,.frame{fill:#b8c5c2}.furniture{fill:#f2ede3}.deck{fill:#d2bfab}.cut{fill:#423a30;stroke:#423a30;stroke-width:1.3}.ridge{fill:none;stroke:#65553e;stroke-dasharray:6 4}.pin{fill:#151513}.room{font:11px system-ui;fill:#fff;text-anchor:middle}.meta{font:13px system-ui;fill:#51473b}.heading{font:25px Georgia;fill:#151513}</style>
+    <rect width="1000" height="500" fill="#f4f1ea"/>
+    <path d="M28 99H972M28 424H972" stroke="#c8bcab"/>
+    <text class="heading" x="29" y="54">Резиденция у фьорда</text><text class="meta" x="29" y="78">План кровли</text>
+    <g><polygon class="slab"  points="259.8,106.3 740.3,106.3 740.3,363.6 259.8,363.6"/><polygon class="slab"  points="267.5,111.0 732.5,111.0 732.5,359.0 267.5,359.0"/><polygon class="slab"  points="247.3,357.4 752.6,357.4 752.6,450.5 247.3,450.5"/><polygon class="slab"  points="482.2,112.1 768.9,112.1 768.9,349.2 482.2,349.2"/><polygon class="slab"  points="279.1,111.6 482.2,111.6 482.2,179.8 279.1,179.8"/><polygon class="roof"  points="257.3,106.2 787.4,106.2 787.4,365.7 257.3,365.7"/></g>
+    <text class="meta" x="29" y="459">Архитектурное предложение · размеры в метрах</text>
+    <path d="M830 460v-6h155v6m-62 -6v6" stroke="#4b4337" fill="none"/>
+    <text class="meta" x="830" y="479">0</text><text class="meta" x="974" y="479">5 м</text>
+  </svg>

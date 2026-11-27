@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="Дом «Нортвуд», План кровли">
+    <style>polygon{stroke:#6b6253;stroke-width:.65;fill:#e4ddd0;stroke-linejoin:round}.slab{fill:#e7e0d5}.wall{fill:#9d8c75;stroke-width:1.25}.roof{fill:#b9aa96}.glazing,.frame{fill:#b8c5c2}.furniture{fill:#f2ede3}.deck{fill:#d2bfab}.cut{fill:#423a30;stroke:#423a30;stroke-width:1.3}.ridge{fill:none;stroke:#65553e;stroke-dasharray:6 4}.pin{fill:#151513}.room{font:11px system-ui;fill:#fff;text-anchor:middle}.meta{font:13px system-ui;fill:#51473b}.heading{font:25px Georgia;fill:#151513}</style>
+    <rect width="1000" height="500" fill="#f4f1ea"/>
+    <path d="M28 99H972M28 424H972" stroke="#c8bcab"/>
+    <text class="heading" x="29" y="54">Дом «Нортвуд»</text><text class="meta" x="29" y="78">План кровли</text>
+    <g><polygon class="slab"  points="369.8,33.5 630.2,33.5 630.2,436.5 369.8,436.5"/><polygon class="slab"  points="374.4,38.9 625.5,38.9 625.5,431.1 374.4,431.1"/><polygon class="slab"  points="365.1,428.8 634.9,428.8 634.9,531.0 365.1,531.0"/><polygon class="slab"  points="626.3,124.9 745.7,124.9 745.7,279.3 626.3,279.3"/><polygon class="slab"  points="379.1,43.1 620.9,43.1 620.9,213.6 379.1,213.6"/><polygon class="roof"  points="623.7,121.8 750.8,121.8 750.8,283.1 623.7,283.1"/><polygon class="roof"  points="365.5,28.1 634.5,28.1 634.5,441.9 365.5,441.9"/><polyline class="ridge" points="500.0,28.1 500.0,441.9"/><polygon class="roof"  points="365.5,31.2 634.5,31.2 634.5,36.1 365.5,36.1"/><polygon class="roof"  points="365.5,433.9 634.5,433.9 634.5,438.8 365.5,438.8"/></g>
+    <text class="meta" x="29" y="459">Архитектурное предложение · размеры в метрах</text>
+    <path d="M830 460v-6h155v6m-62 -6v6" stroke="#4b4337" fill="none"/>
+    <text class="meta" x="830" y="479">0</text><text class="meta" x="974" y="479">5 м</text>
+  </svg>
