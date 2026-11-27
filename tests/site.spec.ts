@@ -298,22 +298,8 @@ test("all six models mount and their controls update the scene", async ({
         "· Штукатурка",
       );
     }
-    const rotation = page.getByRole("button", { name: "Автовращение" });
-    await rotation.click();
-    await expect(rotation).toHaveAttribute("aria-pressed", "true");
-    await rotation.click();
+    await page.getByRole("button", { name: "Повернуть влево" }).click();
     await page.getByRole("button", { name: "Сбросить камеру" }).click();
-    const box = await model.boundingBox();
-    if (box) {
-      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.45);
-      await page.mouse.down();
-      await page.mouse.move(
-        box.x + box.width * 0.6,
-        box.y + box.height * 0.45,
-        { steps: 5 },
-      );
-      await page.mouse.up();
-    }
   }
   expect(loaded.size).toBe(6);
   expect(pageErrors).toEqual([]);
@@ -386,7 +372,10 @@ test("WebGL fallback and lost context recovery", async ({ page }) => {
   await expect(canvas).toBeVisible({ timeout: 35_000 });
 });
 
-test("mobile touch mode permits a two-finger zoom", async ({ browser }) => {
+test("mobile arrows rotate every model and swiping scrolls the page", async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -398,50 +387,6 @@ test("mobile touch mode permits a two-finger zoom", async ({ browser }) => {
     const url = process.env.VAREN_TEST_URL ?? "http://127.0.0.1:4173";
     await page.goto(`${url}/architecture-explorer/?project=skagen-retreat`);
     const scene = page.locator("[data-ready=true] canvas");
-    await scene.scrollIntoViewIfNeeded({ timeout: 35_000 });
-    await expect(
-      page.getByRole("button", { name: "Включить сенсорное управление" }),
-    ).toHaveAttribute("aria-pressed", "false");
-    await page
-      .getByRole("button", { name: "Включить сенсорное управление" })
-      .tap();
-    await expect(
-      page.getByRole("button", { name: "Вернуть прокрутку страницы" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    const bounds = await scene.boundingBox();
-    expect(bounds).not.toBeNull();
-    if (!bounds) return;
-    const reference = await scene.screenshot();
-    const touch = await context.newCDPSession(page);
-    const x = bounds.x + bounds.width / 2;
-    const y = bounds.y + bounds.height / 2;
-    await touch.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [
-        { id: 1, x: x - 25, y },
-        { id: 2, x: x + 25, y },
-      ],
-    });
-    await touch.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [
-        { id: 1, x: x - 63, y },
-        { id: 2, x: x + 63, y },
-      ],
-    });
-    await touch.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
-    });
-    await expect
-      .poll(async () => (await scene.screenshot()).equals(reference))
-      .toBe(false);
-    await page
-      .getByRole("button", { name: "Вернуть прокрутку страницы" })
-      .tap();
-    await expect(
-      page.getByRole("button", { name: "Включить сенсорное управление" }),
-    ).toHaveAttribute("aria-pressed", "false");
     for (const project of projects) {
       await page
         .locator(".model-index")
@@ -452,10 +397,44 @@ test("mobile touch mode permits a two-finger zoom", async ({ browser }) => {
           `[data-model="${project.slug}"][data-ready="true"] canvas`,
         ),
       ).toBeVisible({ timeout: 35_000 });
+      await page.waitForLoadState("networkidle");
+      const before = await scene.screenshot();
+      await page.getByRole("button", { name: "Повернуть вправо" }).tap();
+      await expect
+        .poll(async () => (await scene.screenshot()).equals(before))
+        .toBe(false);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(390);
     }
+    await scene.evaluate((canvas) =>
+      canvas.scrollIntoView({ block: "center" }),
+    );
+    const beforeSwipe = await scene.screenshot();
+    const startScroll = await page.evaluate(() => scrollY);
+    const bounds = (await scene.boundingBox())!;
+    const touch = await context.newCDPSession(page);
+    const x = Math.round(bounds.x + bounds.width * 0.35);
+    const y = Math.round(bounds.y + bounds.height * 0.72);
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    for (let step = 1; step <= 7; step++) {
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + 5 * step, y: y - 18 * step }],
+      });
+    }
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect
+      .poll(() => page.evaluate(() => scrollY))
+      .toBeGreaterThan(startScroll + 30);
+    await page.evaluate((scroll) => scrollTo(0, scroll), startScroll);
+    expect((await scene.screenshot()).equals(beforeSwipe)).toBe(true);
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(page.locator("[data-ready=true] canvas")).toBeVisible();
     expect(
@@ -473,6 +452,16 @@ test("roof, section, materials, lighting and keyboard controls change actual fra
   await page.goto("/architecture-explorer/?project=fjord-residence");
   const canvas = page.locator("[data-ready=true] canvas");
   await canvas.scrollIntoViewIfNeeded({ timeout: 35_000 });
+  await page.waitForLoadState("networkidle");
+  const beforeDrag = await canvas.screenshot();
+  const bounds = (await canvas.boundingBox())!;
+  const x = bounds.x + bounds.width * 0.35;
+  const y = bounds.y + bounds.height * 0.3;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 65, y + 35, { steps: 7 });
+  await page.mouse.up();
+  expect((await canvas.screenshot()).equals(beforeDrag)).toBe(true);
 
   async function changesFrame(change: () => Promise<unknown>) {
     await canvas.scrollIntoViewIfNeeded();

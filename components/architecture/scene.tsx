@@ -18,6 +18,7 @@ import {
 import * as THREE from "three";
 import {
   daylight,
+  type CameraArrow,
   type Model,
   type Part,
   type Settings,
@@ -444,17 +445,20 @@ function Lighting({
 }
 
 type ZoomControl = RefObject<((factor: number) => void) | null>;
+type TurnControl = RefObject<((key: CameraArrow) => void) | null>;
 
 function Camera({
   model,
   settings,
   reduced,
   zoomControlRef,
+  turnControlRef,
 }: {
   model: Model;
   settings: Settings;
   reduced: boolean;
   zoomControlRef: ZoomControl;
+  turnControlRef: TurnControl;
 }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const { camera, invalidate, gl } = useThree();
@@ -527,7 +531,6 @@ function Camera({
         moving.current = false;
       invalidate();
     }
-    if (settings.turn && !reduced && !interior) invalidate();
   });
   const zoom = useCallback(
     (factor: number) => {
@@ -547,57 +550,25 @@ function Camera({
     [camera, invalidate],
   );
 
-  useLayoutEffect(() => {
-    zoomControlRef.current = zoom;
-    return () => {
-      zoomControlRef.current = null;
-    };
-  }, [zoom, zoomControlRef]);
-
-  useEffect(() => {
-    const element = gl.domElement;
-    element.setAttribute("tabindex", "0");
-    element.setAttribute(
-      "aria-label",
-      "Камера 3D. Стрелки вращают модель, Shift со стрелками смещает камеру, плюс и минус меняют масштаб.",
-    );
-    const keyboard = (event: KeyboardEvent) => {
+  const turn = useCallback(
+    (key: CameraArrow, pan = false) => {
       const orbit = controls.current;
-      if (
-        !orbit ||
-        ![
-          "ArrowLeft",
-          "ArrowRight",
-          "ArrowUp",
-          "ArrowDown",
-          "+",
-          "=",
-          "-",
-        ].includes(event.key)
-      )
-        return;
-      event.preventDefault();
-      if (event.key === "+" || event.key === "=" || event.key === "-") {
-        zoom(event.key === "-" ? 1.13 : 0.885);
-        return;
-      }
+      if (!orbit) return;
       moving.current = false;
-      const offset = camera.position.clone().sub(orbit.target);
-      const direction =
-        event.key === "ArrowLeft" || event.key === "ArrowDown" ? -1 : 1;
-      if (event.shiftKey) {
-        const horizontal =
-          event.key === "ArrowLeft" || event.key === "ArrowRight";
+      const horizontal = key === "ArrowLeft" || key === "ArrowRight";
+      const direction = key === "ArrowLeft" || key === "ArrowDown" ? -1 : 1;
+      if (pan) {
         const shift = new THREE.Vector3(
           horizontal ? direction : 0,
           horizontal ? 0 : direction,
           0,
         )
           .applyQuaternion(camera.quaternion)
-          .multiplyScalar(Math.max(0.1, offset.length() / 23));
+          .multiplyScalar(Math.max(0.1, orbit.getDistance() / 23));
         camera.position.add(shift);
         orbit.target.add(shift);
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        orbit.update();
+      } else if (horizontal) {
         orbit.setAzimuthalAngle(orbit.getAzimuthalAngle() + direction * 0.16);
       } else {
         orbit.setPolarAngle(
@@ -608,27 +579,57 @@ function Camera({
           ),
         );
       }
-      orbit.update();
       invalidate();
+    },
+    [camera, invalidate],
+  );
+
+  useLayoutEffect(() => {
+    zoomControlRef.current = zoom;
+    turnControlRef.current = turn;
+    return () => {
+      zoomControlRef.current = null;
+      turnControlRef.current = null;
+    };
+  }, [turn, turnControlRef, zoom, zoomControlRef]);
+
+  useEffect(() => {
+    const element = gl.domElement;
+    element.setAttribute("tabindex", "0");
+    element.setAttribute(
+      "aria-label",
+      "Камера 3D. Стрелки вращают модель, Shift со стрелками смещает камеру, плюс и минус меняют масштаб.",
+    );
+    const keyboard = (event: KeyboardEvent) => {
+      switch (event.key) {
+        case "ArrowLeft":
+        case "ArrowRight":
+        case "ArrowUp":
+        case "ArrowDown":
+          event.preventDefault();
+          turn(event.key, event.shiftKey);
+          break;
+        case "+":
+        case "=":
+        case "-":
+          event.preventDefault();
+          zoom(event.key === "-" ? 1.13 : 0.885);
+          break;
+      }
     };
     element.addEventListener("keydown", keyboard);
     return () => element.removeEventListener("keydown", keyboard);
-  }, [camera, gl, invalidate, zoom]);
+  }, [gl, turn, zoom]);
   return (
     <OrbitControls
       ref={controls}
       makeDefault
-      enableDamping={!reduced}
-      autoRotate={settings.turn && !reduced && !interior}
-      autoRotateSpeed={0.6}
+      enabled={false}
+      enableDamping={false}
       minDistance={interior ? 0.45 : 2.4}
       maxDistance={model.extent * 2.9}
       maxPolarAngle={interior ? Math.PI - 0.05 : Math.PI * 0.51}
       minPolarAngle={0.003}
-      keyPanSpeed={10}
-      onStart={() => {
-        moving.current = false;
-      }}
     />
   );
 }
@@ -714,6 +715,7 @@ export default function ArchitectureScene({
   onSelect,
   selected,
   zoomControlRef,
+  turnControlRef,
 }: {
   model: Model;
   settings: Settings;
@@ -724,6 +726,7 @@ export default function ArchitectureScene({
   onSelect: (index: number) => void;
   selected: number | null;
   zoomControlRef: ZoomControl;
+  turnControlRef: TurnControl;
 }) {
   const region = useRef<HTMLDivElement>(null);
   const [dpr, setDpr] = useState(1);
@@ -751,7 +754,7 @@ export default function ArchitectureScene({
     <div className="webgl-stage" ref={region}>
       <Canvas
         shadows
-        dpr={settings.turn && !reduced ? Math.min(dpr, 1.25) : dpr}
+        dpr={dpr}
         frameloop="demand"
         gl={{
           antialias: true,
@@ -777,6 +780,7 @@ export default function ArchitectureScene({
           settings={settings}
           reduced={reduced}
           zoomControlRef={zoomControlRef}
+          turnControlRef={turnControlRef}
         />
         {settings.pins &&
           settings.mode !== "Exploded View" &&

@@ -85,6 +85,8 @@ export const timeLabels: Record<Time, string> = {
   Night: "Ночь",
 };
 
+export type CameraArrow = "ArrowLeft" | "ArrowRight" | "ArrowUp" | "ArrowDown";
+
 export type Settings = {
   mode: Mode;
   angle: Angle;
@@ -93,7 +95,6 @@ export type Settings = {
   room: number;
   roof: boolean;
   pins: boolean;
-  turn: boolean;
   material: string;
   cut: number;
   reset: number;
@@ -107,7 +108,6 @@ export const defaults: Settings = {
   room: 0,
   roof: true,
   pins: true,
-  turn: false,
   material: "",
   cut: 0,
   reset: 0,

@@ -1338,15 +1338,6 @@ dd {
   outline: 3px solid #725332;
   outline-offset: -3px;
 }
-.canvas-slot canvas {
-  cursor: grab;
-}
-.canvas-slot canvas:active {
-  cursor: grabbing;
-}
-.canvas-slot {
-  overscroll-behavior: contain;
-}
 .viewer-start,
 .viewer-message {
   position: absolute;
@@ -1401,7 +1392,7 @@ dd {
   margin-top: 0.95rem;
 }
 .viewer-actions button,
-.touch-toggle {
+.camera-arrows button {
   min-height: 44px;
   padding: 0.42rem 0.68rem;
   border: 1px solid #91897b;
@@ -1415,9 +1406,6 @@ dd {
   background: var(--graphite);
   color: var(--ivory);
   border-color: var(--graphite);
-}
-.viewer-actions button:disabled {
-  opacity: 0.65;
 }
 .viewer-hint {
   color: var(--muted);
@@ -1474,34 +1462,29 @@ dd {
   margin-top: 0.15rem;
   font-size: 0.8rem;
 }
-.touch-toggle {
-  display: none;
+.camera-arrows {
+  display: flex;
+  gap: 0.3rem;
   position: absolute;
   z-index: 9;
   right: 0.55rem;
   bottom: 0.55rem;
+}
+.camera-arrows button {
+  min-width: 44px;
+  justify-content: center;
   background: var(--ivory);
   color: var(--graphite);
+}
+.camera-arrows button:hover {
+  background: var(--graphite);
+  color: var(--ivory);
 }
 .study-note .text-link {
   margin-top: 1rem;
 }
 
 @media (pointer: coarse) {
-  .touch-toggle {
-    display: inline-flex;
-  }
-  .canvas-slot {
-    pointer-events: none;
-    touch-action: pan-y;
-  }
-  .is-interactive .canvas-slot {
-    pointer-events: auto;
-    touch-action: none;
-  }
-  .is-interactive .canvas-slot .webgl-stage > div {
-    touch-action: none !important;
-  }
   .scene-pin {
     width: 35px;
     height: 35px;

@@ -2,6 +2,10 @@
 
 import dynamic from "next/dynamic";
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Box,
   Expand,
@@ -30,11 +34,18 @@ import {
   modeLabels,
   times,
   timeLabels,
+  type CameraArrow,
   type Model,
   type Settings,
 } from "@/lib/architecture";
 
 const Scene = dynamic(() => import("./scene"), { ssr: false });
+const cameraArrows = [
+  { key: "ArrowLeft", icon: ArrowLeft, label: "Повернуть влево" },
+  { key: "ArrowRight", icon: ArrowRight, label: "Повернуть вправо" },
+  { key: "ArrowUp", icon: ArrowUp, label: "Наклонить камеру вверх" },
+  { key: "ArrowDown", icon: ArrowDown, label: "Наклонить камеру вниз" },
+] as const;
 
 class SceneBoundary extends Component<
   { children: ReactNode; onError: () => void },
@@ -71,10 +82,10 @@ export function Viewer({
   const [pin, setPin] = useState<number | null>(null);
   const [reduced, setReduced] = useState(false);
   const [active, setActive] = useState(true);
-  const [interact, setInteract] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const zoomControlRef = useRef<((factor: number) => void) | null>(null);
+  const turnControlRef = useRef<((key: CameraArrow) => void) | null>(null);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -189,7 +200,6 @@ export function Viewer({
           : mode === "Exterior"
             ? true
             : previous.roof,
-      turn: mode === "Interior" ? false : previous.turn,
     }));
   };
   function changeProject(item: Project) {
@@ -200,7 +210,6 @@ export function Viewer({
     setError("");
     setReady(false);
     setPin(null);
-    setInteract(false);
     const url = new URL(window.location.href);
     url.searchParams.set("project", item.slug);
     window.history.replaceState(window.history.state, "", url);
@@ -288,10 +297,7 @@ export function Viewer({
           )}
         </div>
       </div>
-      <div
-        className={`viewer-stage ${interact ? "is-interactive" : ""}`}
-        ref={stage}
-      >
+      <div className="viewer-stage" ref={stage}>
         {(!started || error || !ready) && (
           <Photo
             slug={selected.slug}
@@ -318,6 +324,7 @@ export function Viewer({
                 onSelect={selectPin}
                 selected={pin}
                 zoomControlRef={zoomControlRef}
+                turnControlRef={turnControlRef}
               />
             </SceneBoundary>
           </div>
@@ -354,16 +361,23 @@ export function Viewer({
           </div>
         )}
         {ready && (
-          <button
-            className="touch-toggle"
-            type="button"
-            aria-pressed={interact}
-            onClick={() => setInteract((value) => !value)}
+          <div
+            className="camera-arrows"
+            role="group"
+            aria-label="Вращение модели"
           >
-            {interact
-              ? "Вернуть прокрутку страницы"
-              : "Включить сенсорное управление"}
-          </button>
+            {cameraArrows.map(({ key, icon: Icon, label }) => (
+              <button
+                key={key}
+                type="button"
+                aria-label={label}
+                title={label}
+                onClick={() => turnControlRef.current?.(key)}
+              >
+                <Icon size={18} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         )}
         {ready && settings.pins && currentPin && (
           <div className="scene-note">
@@ -552,14 +566,6 @@ export function Viewer({
             </button>
             <button
               type="button"
-              aria-pressed={settings.turn}
-              disabled={reduced || settings.mode === "Interior"}
-              onClick={() => update("turn", !settings.turn)}
-            >
-              Автовращение
-            </button>
-            <button
-              type="button"
               onClick={() =>
                 setSettings((previous) => ({
                   ...previous,
@@ -583,8 +589,8 @@ export function Viewer({
             </button>
           </div>
           <p className="viewer-hint">
-            Перетаскивайте модель для вращения. Колесо мыши или щипок меняют
-            масштаб, правая кнопка мыши или два пальца смещают камеру.
+            Вращайте модель стрелками на экране. Чтобы использовать стрелки
+            клавиатуры, сначала выберите модель клавишей Tab.
           </p>
           {settings.pins && settings.mode !== "Exploded View" && (
             <div className="hotspot-panel">
